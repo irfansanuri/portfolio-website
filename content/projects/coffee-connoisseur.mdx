@@ -1,0 +1,44 @@
+---
+title: "Coffee Connoisseur"
+oneLiner: "A location-aware café finder that turns your coordinates into a curated shortlist of nearby coffee."
+category: "Frontend"
+year: "2023"
+role: "Design & development"
+outcome: "Shipped to production"
+stack: ["Next.js", "TypeScript", "Foursquare", "AirTable", "SWR"]
+cover: "butter"
+links:
+  code: "https://github.com/irfansanuri/discover-coffee"
+  demo: "https://discover-coffee-bi99.vercel.app/"
+featured: true
+order: 1
+diagram:
+  nodes:
+    - { id: "client", label: "Next.js client", x: 20, y: 20, w: 170, h: 44, accent: true }
+    - { id: "geo", label: "Geolocation", x: 230, y: 20, w: 170, h: 44 }
+    - { id: "foursquare", label: "Foursquare API", x: 20, y: 130, w: 170, h: 44 }
+    - { id: "airtable", label: "AirTable", x: 230, y: 130, w: 170, h: 44 }
+  edges:
+    - { from: "geo", to: "client" }
+    - { from: "client", to: "foursquare" }
+    - { from: "foursquare", to: "airtable" }
+    - { from: "foursquare", to: "client" }
+---
+
+## The problem
+
+Finding a good café nearby usually means opening a maps app, scrolling past sponsored results, and hoping the reviews are honest. I wanted a small, opinionated tool that answers one question well: *what's worth walking to from here?*
+
+## The approach
+
+The app reads the user's position, queries the Foursquare Places API for cafés in a radius, and persists the results to AirTable so the same list can be reused without re-hitting the API on every visit.
+
+I leaned on a mix of rendering strategies: pages that don't depend on location are statically generated, while the location-specific list is fetched client-side with SWR. That keeps the first paint instant and the personalised part fresh.
+
+- **Geolocation** gives us the origin point, with a graceful manual fallback.
+- **SWR** handles caching, revalidation, and the loading states.
+- **AirTable** acts as a lightweight cache and lets non-developers curate the list.
+
+## What I learned
+
+The interesting part wasn't the map — it was deciding *where* the personalisation boundary sits. Pushing location into the build would have been faster to write and worse to use. Drawing that line early made the rest of the architecture obvious.

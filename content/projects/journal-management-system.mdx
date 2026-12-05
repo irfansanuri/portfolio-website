@@ -1,0 +1,39 @@
+---
+title: "Journal Management System"
+oneLiner: "A full-stack peer-review platform for academic journals — submissions, reviews, and editorial workflow in one place."
+category: "Backend"
+year: "2022"
+role: "Full-stack development"
+outcome: "First-class final-year project"
+stack: ["React", "Node.js", "Express", "MongoDB", "REST"]
+cover: "powder"
+links:
+  code: "https://github.com/irfansanuri"
+  demo: ""
+featured: true
+order: 2
+diagram:
+  nodes:
+    - { id: "react", label: "React client", x: 20, y: 30, w: 170, h: 44, accent: true }
+    - { id: "api", label: "Express API", x: 230, y: 30, w: 170, h: 44 }
+    - { id: "db", label: "MongoDB", x: 125, y: 150, w: 170, h: 44 }
+  edges:
+    - { from: "react", to: "api" }
+    - { from: "api", to: "db" }
+---
+
+## The problem
+
+Academic publishing runs on email threads and spreadsheets. A single paper can pass through an author, several reviewers, and an editor, with no shared record of where it actually stands. My final-year project was to model that workflow properly.
+
+## The approach
+
+I built a MERN application with three roles — author, reviewer, editor — and a state machine for submission status. Each transition (submitted → under review → revision → accepted) is explicit, so nobody has to ask "what's happening with my paper?"
+
+- **Express REST API** with role-based access control.
+- **MongoDB** document model that mirrors the paper's lifecycle.
+- **React** client with views tailored to each role.
+
+## What I learned
+
+This is where I first felt the pull toward backend work. The UI was the easy part; the value was in getting the data model and the state transitions right. Everything else fell out of that.

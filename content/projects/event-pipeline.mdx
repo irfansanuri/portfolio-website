@@ -1,0 +1,42 @@
+---
+title: "Event Pipeline"
+oneLiner: "A queued, autoscaling ingestion design for bursty traffic that must never drop an event."
+category: "System Design"
+year: "2024"
+role: "System design"
+outcome: "Design study"
+stack: ["SQS", "Redis", "Autoscaling", "Idempotency"]
+cover: "powder"
+links:
+  code: ""
+  demo: ""
+featured: false
+order: 4
+placeholder: true
+diagram:
+  nodes:
+    - { id: "producers", label: "Producers", x: 20, y: 60, w: 150, h: 44, accent: true }
+    - { id: "queue", label: "SQS queue", x: 205, y: 60, w: 150, h: 44 }
+    - { id: "workers", label: "Workers", x: 150, y: 160, w: 150, h: 44 }
+    - { id: "cache", label: "Redis", x: 240, y: 20, w: 140, h: 34 }
+  edges:
+    - { from: "producers", to: "queue" }
+    - { from: "queue", to: "workers" }
+    - { from: "workers", to: "cache" }
+---
+
+## Placeholder
+
+A design study for a common problem: an endpoint that receives unpredictable bursts and must not lose events or melt the database.
+
+## The approach
+
+Producers write to an SQS queue instead of the database directly. Workers pull at a controlled rate, scale on queue depth, and write idempotently so retries are safe. Redis absorbs reads for hot keys.
+
+- **Buffer by default** — the queue is the shock absorber.
+- **Idempotency keys** make at-least-once delivery safe.
+- **Scale on queue depth**, not CPU — the pressure signal is backlog, not load.
+
+## To be completed
+
+This is a written design, not a shipped system. I'll link a real implementation when there is one.

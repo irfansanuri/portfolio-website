@@ -1,154 +1,140 @@
-import emailjs from "emailjs-com";
 import { useState } from "react";
+import { site } from "@/src/data/site";
+import Reveal from "@/src/components/Reveal";
 
 const Contact = () => {
-  const [mailData, setMailData] = useState({
+  const [form, setForm] = useState({
     name: "",
     email: "",
-    message: "",
     subject: "",
+    message: "",
   });
-  const { name, email, subject, message } = mailData;
-  const onChange = (e) => {
-    setMailData({ ...mailData, [e.target.name]: e.target.value });
-  };
+
+  const onChange = (e) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+  const endpoint = process.env.NEXT_PUBLIC_FORM_ENDPOINT || "#";
 
   return (
-    <section id="contactus" className="section">
+    <section
+      id="contact"
+      className="band band--espresso"
+      aria-labelledby="contact-title"
+    >
       <div className="container">
-        <div className="row sm-m-25px-b m-35px-b">
-          <div className="col-md-12">
-            <div className="section-title">
-              <h3 className="dark-color text-uppercase">Get in touch</h3>
-              <p className="text-uppercase small">
-                I am available for freelance or full-time positions. Contact me
-                and let's talk.
-              </p>
-            </div>
-          </div>
+        <div className="section-head">
+          <h2 className="section-head__title" id="contact-title">
+            Contact
+          </h2>
+          <p className="section-head__meta muted">{site.availability}</p>
         </div>
-        {/* form */}
-        <div className="row justify-content-center">
-          <div className="col-lg-8 m-15px-tb">
-            <div className="contact-form box-shadow">
-              <h4 className="dark-color font-alt m-20px-b">Say Something</h4>
-              <form
-                action={process.env.NEXT_PUBLIC_FORM_ENDPOINT}
-                method="POST"
-                encType="multipart/form-data"
-              >
-                <div className="col-md-6">
-                  <div className="form-group">
-                    <input
-                      name="name"
-                      onChange={(e) => onChange(e)}
-                      value={name}
-                      id="name"
-                      placeholder="Name *"
-                      className="form-control"
-                      type="text"
-                      required
-                    />
-                    <span className="input-focus-effect theme-bg" />
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="form-group">
-                    <input
-                      name="email"
-                      onChange={(e) => onChange(e)}
-                      value={email}
-                      id="email"
-                      placeholder="Email *"
-                      className="form-control"
-                      type="email"
-                      required
-                    />
-                    <span className="input-focus-effect theme-bg" />
-                  </div>
-                </div>
-                <div className="col-12">
-                  <div className="form-group">
-                    <input
-                      name="subject"
-                      onChange={(e) => onChange(e)}
-                      value={subject}
-                      id="subject"
-                      placeholder="Subject *"
-                      className="form-control"
-                      type="text"
-                      required
-                    />
-                    <span className="input-focus-effect theme-bg" />
-                  </div>
-                </div>
-                <div className="col-md-12">
-                  <div className="form-group">
-                    <textarea
-                      name="message"
-                      onChange={(e) => onChange(e)}
-                      value={message}
-                      id="message"
-                      placeholder="Your message *"
-                      rows={3}
-                      className="form-control"
-                      required
-                    />
-                    <span className="input-focus-effect theme-bg" />
-                  </div>
-                </div>
-                <div className="col-md-12">
-                  <div className="send">
-                    <button
-                      className="m-btn m-btn-theme"
-                      type="submit"
-                      value="Send"
-                    >
-                      {" "}
-                      send message
-                    </button>
-                  </div>
-                </div>
-              </form>
+
+        <div className="contact__grid">
+          <Reveal>
+            <p className="contact__lead">
+              Building something interesting, or need someone to think through a
+              system with? I&apos;d like to hear about it.
+            </p>
+
+            <div className="contact__channels">
+              <a className="contact__link" href={`mailto:${site.email}`}>
+                <span className="contact__link-key">Email</span>
+                {site.email}
+              </a>
+              {site.socials.map((s) => (
+                <a
+                  className="contact__link"
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="contact__link-key">{s.label}</span>
+                  {s.href.replace(/^https?:\/\/(www\.)?/, "")}
+                </a>
+              ))}
             </div>
-          </div>{" "}
-          {/* col */}
-          <div className="col-lg-4 m-15px-tb">
-            <div className="contact-info media box-shadow">
-              <div className="icon">
-                <i className="fas fa-link"></i>
-              </div>
-              <div className="media-body">
-                <h6 className="dark-color font-alt">Connect With Me</h6>
-                <div className="social-icon">
-                  <a
-                    href="https://www.linkedin.com/in/irfansanuri/"
-                    target="_blank"
-                    className="p-2 mr-1"
-                  >
-                    <i className="fab fa-linkedin-in fa-lg" />
-                  </a>
-                  <a
-                    href="https://github.com/irfansanuri"
-                    target="_blank"
-                    className="p-2 mr-1 "
-                  >
-                    <i className="fab fa-github fa-lg" />
-                  </a>
-                  <a href="#contactus" className="p-2 mr-1">
-                    <i className="fas fa-envelope fa-lg" />
-                  </a>
-                  <a href="#" className="p-2 mr-1">
-                    <i className="fas fa-user fa-lg" />
-                  </a>
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <form
+              className="contact__form"
+              action={endpoint}
+              method="POST"
+              encType="multipart/form-data"
+            >
+              <div className="contact__row">
+                <div className="field">
+                  <label className="field__label" htmlFor="name">
+                    Name
+                  </label>
+                  <input
+                    className="field__input"
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    value={form.name}
+                    onChange={onChange}
+                  />
+                </div>
+                <div className="field">
+                  <label className="field__label" htmlFor="email">
+                    Email
+                  </label>
+                  <input
+                    className="field__input"
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={onChange}
+                  />
                 </div>
               </div>
-            </div>
-          </div>
+
+              <div className="field">
+                <label className="field__label" htmlFor="subject">
+                  Subject
+                </label>
+                <input
+                  className="field__input"
+                  id="subject"
+                  name="subject"
+                  type="text"
+                  required
+                  value={form.subject}
+                  onChange={onChange}
+                />
+              </div>
+
+              <div className="field">
+                <label className="field__label" htmlFor="message">
+                  Message
+                </label>
+                <textarea
+                  className="field__input"
+                  id="message"
+                  name="message"
+                  rows={5}
+                  required
+                  value={form.message}
+                  onChange={onChange}
+                />
+              </div>
+
+              <div>
+                <button className="btn btn--outline" type="submit">
+                  Send message
+                </button>
+              </div>
+            </form>
+          </Reveal>
         </div>
-        {/* end form */}
       </div>
     </section>
   );
 };
+
 export default Contact;

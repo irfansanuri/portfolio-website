@@ -1,0 +1,42 @@
+---
+title: "Django on AWS"
+oneLiner: "A production deployment pattern: containerised Django on ECS, fronted by CloudFront and an ALB, backed by RDS."
+category: "Cloud"
+year: "2024"
+role: "Cloud architecture"
+outcome: "Reference architecture"
+stack: ["Django", "ECS", "RDS", "ALB", "CloudFront"]
+cover: "espresso"
+links:
+  code: ""
+  demo: ""
+featured: true
+order: 3
+placeholder: true
+diagram:
+  nodes:
+    - { id: "cdn", label: "CloudFront", x: 125, y: 14, w: 170, h: 40 }
+    - { id: "alb", label: "Load balancer", x: 125, y: 80, w: 170, h: 40 }
+    - { id: "ecs", label: "ECS · Django", x: 40, y: 146, w: 160, h: 44, accent: true }
+    - { id: "rds", label: "RDS Postgres", x: 220, y: 146, w: 160, h: 44 }
+  edges:
+    - { from: "cdn", to: "alb" }
+    - { from: "alb", to: "ecs" }
+    - { from: "ecs", to: "rds" }
+---
+
+## Placeholder
+
+This case study is a placeholder while I document a real engagement. The architecture below is the pattern I reach for when a Django service needs to be boringly reliable.
+
+## The approach
+
+A containerised Django service runs on ECS behind an Application Load Balancer. CloudFront sits in front for caching and TLS, RDS Postgres holds the data, and static assets live in S3.
+
+- **CloudFront → ALB → ECS** keeps the public surface small.
+- **RDS** in a private subnet; ECS tasks reach it over a security group rule.
+- **Deploys** are rolling, with health checks gating traffic.
+
+## To be completed
+
+I'll replace this with a real project: actual traffic numbers, the decisions I got wrong first, and what I'd change. Leaving it live and honest beats a fake case study.

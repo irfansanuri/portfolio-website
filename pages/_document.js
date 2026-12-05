@@ -4,33 +4,22 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        
-        {/* Favicon */}
-        <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
-        {/* plugin CSS */}
+        <link rel="icon" type="image/svg+xml" href="/icon.svg" />
         <link
-          href="static/plugin/bootstrap/css/bootstrap.min.css"
-          rel="stylesheet"
+          rel="alternate icon"
+          type="image/png"
+          sizes="32x32"
+          href="/icon-32.png"
         />
-        <link
-          href="static/plugin/font-awesome/css/all.min.css"
-          rel="stylesheet"
+        <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+        <meta name="theme-color" content="#f5efe6" />
+        {/* Content stays visible without JavaScript */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>.reveal{opacity:1!important;transform:none!important}.marquee__track{animation:none!important}</style>",
+          }}
         />
-        <link href="static/plugin/et-line/style.css" rel="stylesheet" />
-        <link
-          href="static/plugin/themify-icons/themify-icons.css"
-          rel="stylesheet"
-        />
-        <link
-          href="static/plugin/owl-carousel/css/owl.carousel.min.css"
-          rel="stylesheet"
-        />
-        <link
-          href="static/plugin/magnific/magnific-popup.css"
-          rel="stylesheet"
-        />
-        {/* theme css */}
-        <link href="static/style/master.css" rel="stylesheet" />
       </Head>
       <body>
         <Main />

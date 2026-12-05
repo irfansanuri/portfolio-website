@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Irfan Sanuri">
+  <rect width="32" height="32" rx="7" fill="#0f766e" />
+  <text
+    x="16"
+    y="17"
+    fill="#ffffff"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+    font-size="15.5"
+    font-weight="700"
+    letter-spacing="-1"
+    text-anchor="middle"
+    dominant-baseline="central"
+  >IS</text>
+</svg>

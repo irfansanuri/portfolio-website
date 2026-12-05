@@ -1,62 +1,56 @@
-import { useEffect } from "react";
-import { tony } from "../layouts/utils";
-import Image from "next/image";
-import HtmlCss from "../../public/assets/skills/html-css.png";
-import Javascript from '../../public/assets/skills/javascript.png';
-import ReactImg from '../../public/assets/skills/react.png';
-import Bootstrap from '../../public/assets/skills/bootstrap.png';
-import Github from '../../public/assets/skills/github.png';
-import Vercel from '../../public/assets/skills/vercel.png';
-import NextJS from '../../public/assets/skills/nextjs.png'
-import AWS from '../../public/assets/skills/aws.png';
-
-
-const skillSet = [
-  { id: 0, logo: HtmlCss, name: "HTML/CSS", height: 60, width: 60 },
-  { id: 1, logo: Javascript, name: "JavaScript" },
-  { id: 2, logo: Bootstrap, name: "Bootstrap" },
-  { id: 3, logo: ReactImg, name: "React" },
-  { id: 4, logo: NextJS, name: "Next" },
-  { id: 5, logo: AWS, name: "AWS" },
-  { id: 6, logo: Vercel, name: "Vercel" },
-  { id: 7, logo: Github, name: "Github" },
-];
+import { skillGroups, LEVEL_LABELS } from "@/src/data/skills";
+import Reveal from "@/src/components/Reveal";
 
 const Skills = () => {
-  useEffect(() => {
-    tony.activeSkillProgress();
-  }, []);
   return (
-    <section id="skills" className="section">
+    <section
+      id="skills"
+      className="band band--cream band--arc"
+      aria-labelledby="skills-title"
+    >
       <div className="container">
-        <div className="row sm-m-25px-b m-20px-b">
-          <div className="col-md-12">
-            <div className="section-title">
-              <h3 className="dark-color text-uppercase">My Skills</h3>
-              <p className="text-uppercase small">What I Can Do</p>
-            </div>
-          </div>
+        <div className="section-head">
+          <h2 className="section-head__title" id="skills-title">
+            Skills
+          </h2>
+          <p className="section-head__meta muted">
+            Grouped by discipline. <strong>Core</strong> is daily work;
+            familiar is shipped-with.
+          </p>
         </div>
-        <div className="row justify-content-between">
-          <div className="col-lg-12 m-15px-tb">
-            <div className="row">
-              {skillSet.map((skill) => (
-                <div key={skill.id} className="col-sm-12 col-md-6 col-lg-3 m-15px-tb">
-                  <div className="feature-box-2 media align-items-center">
-                    <div className="logo rounded mx-3">
-                      <Image src={skill.logo} width={skill.width || 48} height={skill.height || 48} alt={skill.name} />
-                    </div>
-                    <div className="media-body">
-                      <h5>{skill.name}</h5>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+
+        <div className="skills__grid">
+          {skillGroups.map((group, gi) => (
+            <Reveal key={group.id} delay={gi * 0.06}>
+              <div className="skill-card">
+                <span className="skill-card__index">
+                  {String(gi + 1).padStart(2, "0")}
+                </span>
+                <h3 className="skill-card__title">{group.title}</h3>
+                <p className="skill-card__blurb">{group.blurb}</p>
+                <ul className="skill-card__list">
+                  {group.skills.map((skill) => (
+                    <li className="skill-card__row" key={skill.name}>
+                      <span>{skill.name}</span>
+                      <span
+                        className={`skill-card__level ${
+                          skill.level === "core"
+                            ? "skill-card__level--core"
+                            : ""
+                        }`}
+                      >
+                        {LEVEL_LABELS[skill.level]}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 };
+
 export default Skills;
