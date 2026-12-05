@@ -7,7 +7,7 @@ const TypingAnimation = () => {
         options={{
           speed: 200,
           loop: true,
-          strings: ["Front-End Web Developer", "Technology Enthusiast"],
+          strings: ["Cloud Developer", "Certified Cloud Practitioner", "Technology Enthusiast"],
           breakLines: false,
         }}
       />
