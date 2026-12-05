@@ -8,6 +8,7 @@ import { Fragment, useEffect, useState } from "react";
 
 import TypingAnimation from "@/src/components/TypingAnimation";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 
 const Projects = dynamic(() => import("@/src/components/Projects"), {
   ssr: false,
@@ -32,7 +33,7 @@ const Home = () => {
         <meta name="keywords" content="Irfan - Portfolio Template" />
         <meta name="description" content="Irfan - Portfolio Template" />
         {/* title */}
-        <title>Irfan - Front-End Web Developer</title>
+        <title>Irfan Sanuri</title>
       </Head>
 
       <main className="main-left">
@@ -40,7 +41,9 @@ const Home = () => {
         <section
           id="home"
           className="home-banner-01 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url(static/img/home-banner.jpg)" }}
+          //style={{ backgroundImage: "url(static/img/home-banner.jpg)" }}
+          //style={{ backgroundImage: "url(https://www.transparenttextures.com/patterns/axiom-pattern.png)" }}
+          style={{backgroundColor: 'skyblue'}}
         >
           <div className="container">
             <div className="row full-screen align-items-center p-100px-tb">
@@ -52,8 +55,7 @@ const Home = () => {
                     I'm a <TypingAnimation />
                   </h2>
                   <p>
-                    I’m focused on building responsive front-end web
-                    applications integrating back-end technologies.
+                    Welcome! I’m on a journey into cloud development, combining my web and database experience to build scalable solutions on AWS.
                   </p>
                   <div className="btn-bar go-to">
                     <a className="m-btn m-btn-theme" href="#projects">
@@ -65,6 +67,8 @@ const Home = () => {
                   </div>
                 </div>
               </div>
+              {/* <div className="col-md-6 d-none d-lg-block"><Image src="/static/img/home-potrait.png" width={1000} height={500} alt={"Irfan's standing image"}/></div> */}
+
             </div>
           </div>
           <div className="go-to go-to-next">
