@@ -5,11 +5,25 @@ import matter from "gray-matter";
 const DIR = path.join(process.cwd(), "content", "projects");
 
 function readSlugs() {
-  if (!fs.existsSync(DIR)) return [];
-  return fs
+  if (!fs.existsSync(DIR)) {
+    // Loud on purpose: a missing content dir would otherwise deploy a site with
+    // no project pages at all. Failing the build is better than shipping empty.
+    throw new Error(
+      `[projects] Content directory not found: ${DIR}\n` +
+        `Check that content/projects/*.mdx is committed to the repository.`,
+    );
+  }
+
+  const slugs = fs
     .readdirSync(DIR)
     .filter((f) => f.endsWith(".mdx"))
     .map((f) => f.replace(/\.mdx$/, ""));
+
+  if (slugs.length === 0) {
+    throw new Error(`[projects] No .mdx files found in ${DIR}`);
+  }
+
+  return slugs;
 }
 
 export function getProjectSlugs() {
