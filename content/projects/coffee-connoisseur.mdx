@@ -14,9 +14,24 @@ featured: true
 order: 1
 diagram:
   nodes:
-    - { id: "client", label: "Next.js client", x: 20, y: 20, w: 170, h: 44, accent: true }
+    - {
+        id: "client",
+        label: "Next.js client",
+        x: 20,
+        y: 20,
+        w: 170,
+        h: 44,
+        accent: true,
+      }
     - { id: "geo", label: "Geolocation", x: 230, y: 20, w: 170, h: 44 }
-    - { id: "foursquare", label: "Foursquare API", x: 20, y: 130, w: 170, h: 44 }
+    - {
+        id: "foursquare",
+        label: "Foursquare API",
+        x: 20,
+        y: 130,
+        w: 170,
+        h: 44,
+      }
     - { id: "airtable", label: "AirTable", x: 230, y: 130, w: 170, h: 44 }
   edges:
     - { from: "geo", to: "client" }
@@ -27,7 +42,7 @@ diagram:
 
 ## The problem
 
-Finding a good café nearby usually means opening a maps app, scrolling past sponsored results, and hoping the reviews are honest. I wanted a small, opinionated tool that answers one question well: *what's worth walking to from here?*
+Finding a good café nearby usually means opening a maps app, scrolling past sponsored results, and hoping the reviews are honest. I wanted a small, opinionated tool that answers one question well: _what's worth walking to from here?_
 
 ## The approach
 
@@ -41,4 +56,4 @@ I leaned on a mix of rendering strategies: pages that don't depend on location a
 
 ## What I learned
 
-The interesting part wasn't the map — it was deciding *where* the personalisation boundary sits. Pushing location into the build would have been faster to write and worse to use. Drawing that line early made the rest of the architecture obvious.
+The interesting part wasn't the map — it was deciding _where_ the personalisation boundary sits. Pushing location into the build would have been faster to write and worse to use. Drawing that line early made the rest of the architecture obvious.

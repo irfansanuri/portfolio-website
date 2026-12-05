@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Irfan Sanuri">
-  <rect width="32" height="32" rx="7" fill="#0f766e" />
-  <text
-    x="16"
-    y="17"
-    fill="#ffffff"
-    font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    font-size="15.5"
-    font-weight="700"
-    letter-spacing="-1"
-    text-anchor="middle"
-    dominant-baseline="central"
-  >IS</text>
+  <rect width="32" height="32" rx="7" fill="#5a3a26" />
+  <g fill="#f2dfa7">
+    <rect x="7.2" y="11" width="3.2" height="10" />
+    <rect x="12.6" y="11" width="7.2" height="2.8" />
+    <rect x="12.6" y="11" width="2.8" height="4.9" />
+    <rect x="12.6" y="14.6" width="7.2" height="2.8" />
+    <rect x="17" y="14.6" width="2.8" height="4.9" />
+    <rect x="12.6" y="18.2" width="7.2" height="2.8" />
+    <rect x="22.2" y="17.8" width="3.4" height="4" />
+  </g>
 </svg>

@@ -17,7 +17,15 @@ diagram:
   nodes:
     - { id: "cdn", label: "CloudFront", x: 125, y: 14, w: 170, h: 40 }
     - { id: "alb", label: "Load balancer", x: 125, y: 80, w: 170, h: 40 }
-    - { id: "ecs", label: "ECS · Django", x: 40, y: 146, w: 160, h: 44, accent: true }
+    - {
+        id: "ecs",
+        label: "ECS · Django",
+        x: 40,
+        y: 146,
+        w: 160,
+        h: 44,
+        accent: true,
+      }
     - { id: "rds", label: "RDS Postgres", x: 220, y: 146, w: 160, h: 44 }
   edges:
     - { from: "cdn", to: "alb" }

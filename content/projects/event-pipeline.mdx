@@ -15,7 +15,15 @@ order: 4
 placeholder: true
 diagram:
   nodes:
-    - { id: "producers", label: "Producers", x: 20, y: 60, w: 150, h: 44, accent: true }
+    - {
+        id: "producers",
+        label: "Producers",
+        x: 20,
+        y: 60,
+        w: 150,
+        h: 44,
+        accent: true,
+      }
     - { id: "queue", label: "SQS queue", x: 205, y: 60, w: 150, h: 44 }
     - { id: "workers", label: "Workers", x: 150, y: 160, w: 150, h: 44 }
     - { id: "cache", label: "Redis", x: 240, y: 20, w: 140, h: 34 }

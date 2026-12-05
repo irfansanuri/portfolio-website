@@ -34,9 +34,9 @@ logs/
 # Testing
 /coverage/
 
-# Dependency lock files
-package-lock.json
-yarn.lock
+# NOTE: package-lock.json MUST be committed.
+# Ignoring it makes every deploy resolve `^` ranges fresh, which is how the
+# Vercel build broke (sharp@^0.32.x has no Node 22 prebuilt binaries).
 
 # Custom
 /custom-directory/

@@ -660,6 +660,7 @@ h4 {
    cards' hard offset shadow).
    -------------------------------------------------------------------------- */
 .portrait {
+  position: relative; /* anchors the hanging tag */
   max-width: 24rem;
   margin-inline: auto;
   transform: rotate(-1.2deg);
@@ -669,6 +670,7 @@ h4 {
   position: relative;
   padding: 10px; /* leather profile */
   background: var(--leather);
+  overflow: hidden; /* keeps the photo inside the leather */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.3),
@@ -695,8 +697,8 @@ h4 {
 
 .portrait__stitch {
   position: absolute;
-  inset: 4px;
-  border: 1px dashed rgba(245, 239, 230, 0.34);
+  inset: 5px;
+  border: 1px dashed rgba(242, 223, 167, 0.46);
   pointer-events: none;
 }
 
@@ -718,14 +720,78 @@ h4 {
   box-shadow: inset 0 0 0 1px rgba(26, 22, 20, 0.07);
 }
 
-.portrait__plate {
-  margin-top: var(--space-4);
-  text-align: center;
+/* Leather tag hanging off the frame — the "out of its zone" gesture.
+   It is part of the same object, so it keeps the cast-shadow language.
+   Escape (12px right, 22px down) stays inside the gutter and hero padding,
+   so .hero keeps overflow:hidden and no horizontal scroll can appear. */
+.portrait__tag {
+  position: absolute;
+  top: calc(100% - 7px);
+  right: -1.75rem;
+  bottom: auto;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.8rem 0.6rem;
+  background: var(--leather);
+  color: var(--on-espresso);
+  border-radius: 0.2rem;
+  transform: rotate(-3.5deg);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 22px -12px rgba(26, 22, 20, 0.5);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  font-size: 0.625rem;
+  letter-spacing: 0.07em;
+  line-height: 1.45;
   text-transform: lowercase;
-  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* The strap: a butter luggage strap crossing the frame's leather edge. Light
+   enough to read against the dark photo behind it, dark-edged so it separates
+   from the cream mat. */
+.portrait__tag::after {
+  content: "";
+  position: absolute;
+  left: 1.15rem;
+  bottom: calc(100% - 8px);
+  width: 11px;
+  height: 2rem;
+  background: var(--butter);
+  border-radius: 1px;
+  transform: rotate(7deg);
+  transform-origin: bottom center;
+  box-shadow:
+    0 0 0 1px rgba(26, 22, 20, 0.3),
+    inset 3px 0 0 rgba(255, 255, 255, 0.22),
+    0 3px 8px rgba(26, 22, 20, 0.28);
+}
+
+/* Stitch slot where the strap meets the tag */
+.portrait__tag::before {
+  content: "";
+  position: absolute;
+  left: 1.3rem;
+  top: 0.3rem;
+  width: 0.75rem;
+  height: 0.18rem;
+  border-radius: 1px;
+  background: rgba(26, 22, 20, 0.45);
+  transform: rotate(7deg);
+  z-index: 1;
+}
+
+.portrait__tag-top {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.portrait__tag-bot {
+  font-size: 0.5625rem;
+  letter-spacing: 0.05em;
+  color: rgba(245, 239, 230, 0.72);
 }
 
 @media (max-width: 900px) {
@@ -739,6 +805,18 @@ h4 {
   .portrait {
     transform: rotate(-0.7deg);
     max-width: 21rem;
+  }
+  /* The portrait is centred with plenty of side margin at tablet widths, so the
+     tag can still escape. Only very narrow screens need it pulled in. */
+  .portrait__tag {
+    top: calc(100% - 7px);
+    right: -0.75rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .portrait__tag {
+    right: 0;
   }
 }
 

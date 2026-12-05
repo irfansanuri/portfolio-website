@@ -2,6 +2,9 @@
   "name": "irfan-react",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "20.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,8 +20,7 @@
     "next": "^13.4.7",
     "next-mdx-remote": "^4.4.1",
     "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "sharp": "^0.32.1"
+    "react-dom": "18.2.0"
   },
   "devDependencies": {
     "eslint": "^8.57.1",

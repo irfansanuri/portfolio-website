@@ -37,7 +37,7 @@ const Hero = () => {
             srcSet={portrait.srcSet}
             sizes={portrait.sizes}
             alt={portrait.alt}
-            plate={portrait.plate}
+            tag={portrait.tag}
           />
         </Reveal>
       </div>

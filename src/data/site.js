@@ -30,7 +30,7 @@ export const site = {
       srcSet: "/portrait-640.jpg 640w, /portrait-1000.jpg 1000w",
       sizes: "(max-width: 900px) 80vw, 360px",
       alt: "Portrait of Irfan Sanuri",
-      plate: "irfan@systems · aws saa · b.sc ai",
+      tag: { top: "irfan@systems", bottom: "aws saa · b.sc ai" },
     },
   },
 

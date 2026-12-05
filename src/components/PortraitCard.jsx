@@ -3,7 +3,7 @@
  * Frame profile: solid saddle-leather border + cream mat + saddle stitching.
  * Falls back to a labelled placeholder at 4:5 until a photo is supplied.
  */
-export default function PortraitCard({ src, srcSet, sizes, alt, plate }) {
+export default function PortraitCard({ src, srcSet, sizes, alt, tag }) {
   return (
     <figure className="portrait">
       <div className="portrait__frame">
@@ -31,7 +31,12 @@ export default function PortraitCard({ src, srcSet, sizes, alt, plate }) {
         <span className="portrait__stitch" aria-hidden="true" />
       </div>
 
-      {plate && <figcaption className="portrait__plate">{plate}</figcaption>}
+      {tag && (
+        <figcaption className="portrait__tag">
+          <span className="portrait__tag-top">{tag.top}</span>
+          <span className="portrait__tag-bot">{tag.bottom}</span>
+        </figcaption>
+      )}
     </figure>
   );
 }

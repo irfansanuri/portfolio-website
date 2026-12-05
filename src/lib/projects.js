@@ -36,7 +36,7 @@ function clean(value) {
   if (Array.isArray(value)) return value.map(clean);
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, clean(v)])
+      Object.entries(value).map(([k, v]) => [k, clean(v)]),
     );
   }
   return value === undefined ? "" : value;
@@ -51,6 +51,10 @@ export function getProjectBySlug(slug) {
 }
 
 export function getAllCategories() {
-  const set = new Set(getAllProjects().map((p) => p.category).filter(Boolean));
+  const set = new Set(
+    getAllProjects()
+      .map((p) => p.category)
+      .filter(Boolean),
+  );
   return ["All", ...Array.from(set)];
 }
