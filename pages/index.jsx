@@ -57,7 +57,7 @@ export default function Home({ projects }) {
 
       <Navbar activeSection={active} />
 
-      <main id="main">
+      <main id="main" className="home">
         <Hero />
         <Marquee items={site.marquee} />
         <About />

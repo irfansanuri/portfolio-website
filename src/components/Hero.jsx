@@ -11,7 +11,10 @@ const Hero = () => {
         <Reveal>
           <p className="label hero__eyebrow">
             <span className="hero__dot" aria-hidden="true" />
-            {site.hero.eyebrow} · {site.availability}
+            <span>{site.hero.eyebrow}</span>
+            <span>
+              <span aria-hidden="true">·</span> {site.availability}
+            </span>
           </p>
 
           <h1 className="hero__title">

@@ -7,10 +7,6 @@ const ClientWork = () => {
       className="band band--espresso"
       aria-labelledby="clients-title"
     >
-      <span className="watermark" aria-hidden="true">
-        {"~"}
-      </span>
-
       <div className="container">
         <div className="section-head">
           <h2 className="section-head__title" id="clients-title">

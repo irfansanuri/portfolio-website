@@ -28,12 +28,14 @@
   --paper: #fcfaf5; /* portrait mat */
 
   /* Derived, for texture inside bands */
+  --ink-strong: rgba(26, 22, 20, 0.84); /* eyebrow + small-print contrast */
   --ink-soft: rgba(26, 22, 20, 0.68);
   --ink-faint: rgba(26, 22, 20, 0.45);
   --on-espresso-soft: rgba(245, 239, 230, 0.74);
   --on-espresso-faint: rgba(245, 239, 230, 0.42);
   --espresso-line: rgba(245, 239, 230, 0.2);
   --ink-line: rgba(26, 22, 20, 0.14);
+  --rule-ink: rgba(26, 22, 20, 0.24); /* 1px section rule on light bands */
 
   /* Typography — three roles, no script */
   --font-body: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont,
@@ -76,6 +78,9 @@
   --container: 1180px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --band-pad: clamp(3rem, 5.5vw, 5rem);
+  /* Fixed-height chrome — used to size the hero so the marquee sits at the fold */
+  --nav-h: 4.5rem;
+  --marquee-h: 3.5rem;
 
   /* Shape */
   --arc: clamp(3.5rem, 9vw, 8.5rem);
@@ -331,42 +336,24 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
-   6. Motifs
+   6. Section rules
    -------------------------------------------------------------------------- */
-/* Giant bracket watermark */
-.watermark {
-  position: absolute;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  line-height: 0.7;
-  color: currentColor;
-  opacity: 0.06;
-  pointer-events: none;
-  user-select: none;
-  font-size: clamp(14rem, 34vw, 30rem);
-  right: -0.06em;
-  top: 50%;
-  transform: translateY(-50%);
+/* One 1px hairline between consecutive home-page bands. The colour adapts to
+   the band it sits on, so the rule never floats on a mismatched background.
+   The slanted stats band is excluded — its clip-path cuts its own edge. */
+.band--cream,
+.band--powder,
+.band--butter {
+  --section-rule: var(--rule-ink);
 }
 
-/* Tilde divider */
-.tilde {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  letter-spacing: 0.3em;
-  opacity: 0.5;
+.band--espresso,
+.band--ink {
+  --section-rule: var(--espresso-line);
 }
 
-.tilde::before,
-.tilde::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: currentColor;
-  opacity: 0.35;
+.home > .band + .band:not(.band--slant) {
+  border-top: 1px solid var(--section-rule, var(--ink-line));
 }
 
 /* --------------------------------------------------------------------------
@@ -583,10 +570,17 @@ h4 {
 .hero {
   display: flex;
   align-items: center;
-  min-height: calc(100vh - 4.5rem);
-  min-height: calc(100svh - 4.5rem);
-  padding-block: clamp(2.5rem, 5vw, 4rem);
-  border-bottom: 1.5px solid var(--ink);
+  /* Hero composition scale. Laptops (≤1599px) render the whole hero block at
+     95%; standard monitors restore full scale. One variable drives the title,
+     lead, copy rhythm, portrait frame and hanging tag so they always step
+     together. */
+  --hero-scale: 0.95;
+  /* nav + hero + marquee fill exactly one viewport, so the marquee's bottom
+     edge lands on the fold on 1080p and short laptops alike. */
+  min-height: calc(100vh - var(--nav-h) - var(--marquee-h));
+  min-height: calc(100svh - var(--nav-h) - var(--marquee-h));
+  padding-block: clamp(2rem, 3.5vh, 2.75rem);
+  border-bottom: 1px solid var(--ink);
   overflow: hidden;
 }
 
@@ -600,10 +594,21 @@ h4 {
 
 .hero__eyebrow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
-  color: var(--ink-soft);
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  /* Rhythm only — the label itself stays at 12px so contrast and legibility
+     never drop on the smaller laptop setting. */
+  margin-bottom: calc(var(--space-5) * var(--hero-scale));
+  color: var(--ink-strong);
+  letter-spacing: 0.1em;
+}
+
+/* Each phrase stays whole — wrapping only ever happens between phrases, never
+   inside "FULL-TIME". */
+.hero__eyebrow > span {
+  white-space: nowrap;
 }
 
 .hero__dot {
@@ -629,11 +634,12 @@ h4 {
 .hero__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: var(--display-xl);
+  /* Scales with the hero block — 95% on laptops, 100% on standard monitors. */
+  font-size: calc(var(--display-xl) * var(--hero-scale));
   line-height: 0.88;
   letter-spacing: -0.045em;
   text-transform: uppercase;
-  margin-bottom: var(--space-5);
+  margin-bottom: calc(var(--space-5) * var(--hero-scale));
 }
 
 .hero__title span {
@@ -641,11 +647,13 @@ h4 {
 }
 
 .hero__lead {
-  font-size: var(--text-lg);
+  /* Body copy steps down with the headline so the 112px→17px jump never grows
+     on the smaller laptop setting. */
+  font-size: calc(var(--text-lg) * var(--hero-scale));
   line-height: var(--leading-normal);
   color: var(--ink-soft);
   max-width: 34ch;
-  margin-bottom: var(--space-6);
+  margin-bottom: calc(var(--space-6) * var(--hero-scale));
 }
 
 .hero__ctas {
@@ -661,12 +669,25 @@ h4 {
    -------------------------------------------------------------------------- */
 .portrait {
   position: relative; /* anchors the hanging tag */
-  max-width: 24rem;
+  /* Frame scales with the hero block. The middle term is the height-aware cap
+     that keeps the marquee at the fold on short laptop viewports; all three
+     bounds scale together so the fold behaviour is preserved. */
+  max-width: clamp(
+    calc(14rem * var(--hero-scale)),
+    calc((80vh - 11.6rem) * var(--hero-scale)),
+    calc(24rem * var(--hero-scale))
+  );
+  max-width: clamp(
+    calc(14rem * var(--hero-scale)),
+    calc((80svh - 11.6rem) * var(--hero-scale)),
+    calc(24rem * var(--hero-scale))
+  );
   margin-inline: auto;
   transform: rotate(-1.2deg);
 }
 
 .portrait__frame {
+  border-radius: 2px;
   position: relative;
   padding: 10px; /* leather profile */
   background: var(--leather);
@@ -722,18 +743,19 @@ h4 {
 
 /* Leather tag hanging off the frame — the "out of its zone" gesture.
    It is part of the same object, so it keeps the cast-shadow language.
-   Escape (12px right, 22px down) stays inside the gutter and hero padding,
-   so .hero keeps overflow:hidden and no horizontal scroll can appear. */
+   The hang is kept short enough to stay inside the tightened hero padding,
+   so .hero can keep overflow:hidden and no horizontal scroll can appear. */
 .portrait__tag {
   position: absolute;
-  top: calc(100% - 7px);
+  top: calc(100% - 18px);
   right: -1.75rem;
   bottom: auto;
   z-index: 3;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  padding: 0.55rem 0.8rem 0.6rem;
+  padding: calc(0.55rem * var(--hero-scale)) calc(0.8rem * var(--hero-scale))
+    calc(0.6rem * var(--hero-scale));
   background: var(--leather);
   color: var(--on-espresso);
   border-radius: 0.2rem;
@@ -742,6 +764,8 @@ h4 {
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 14px 22px -12px rgba(26, 22, 20, 0.5);
   font-family: var(--font-mono);
+  /* Type stays at its base size — it is already small print, and a 95% step
+     would push it under 10px. Only the padding follows the hero scale. */
   font-size: 0.625rem;
   letter-spacing: 0.07em;
   line-height: 1.45;
@@ -797,20 +821,29 @@ h4 {
 @media (max-width: 900px) {
   .hero {
     min-height: 0;
-    padding-block: clamp(2.5rem, 7vw, 4rem);
+    padding-block: clamp(2rem, 6vw, 3rem);
   }
   .hero__grid {
     grid-template-columns: 1fr;
   }
   .portrait {
     transform: rotate(-0.7deg);
-    max-width: 21rem;
+    max-width: calc(21rem * var(--hero-scale));
   }
   /* The portrait is centred with plenty of side margin at tablet widths, so the
      tag can still escape. Only very narrow screens need it pulled in. */
   .portrait__tag {
-    top: calc(100% - 7px);
+    top: calc(100% - 18px);
     right: -0.75rem;
+  }
+}
+
+/* The eyebrow is desktop-single-line; on phones it steps down a size so the
+   availability phrase always fits inside the gutter. */
+@media (max-width: 480px) {
+  .hero__eyebrow {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
   }
 }
 
@@ -821,11 +854,24 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
+   Standard monitors — restore the hero to full scale.
+   Laptop widths (≤1599px) keep the 95% treatment; from 1600px up the title,
+   lead, rhythm, portrait and tag all return to their original size. Because
+   --container caps at 1180px, nothing above this threshold looks different, so
+   the exact breakpoint is a comfort call rather than a layout constraint.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1600px) {
+  .hero {
+    --hero-scale: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
    10. Stack marquee
    -------------------------------------------------------------------------- */
 .marquee {
   padding-block: var(--space-4);
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   background: var(--butter);
   overflow: hidden;
 }
