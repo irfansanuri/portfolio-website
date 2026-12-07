@@ -53,13 +53,6 @@ export const site = {
     "That conviction pulled me toward the backend and, eventually, the cloud. I'm now an AWS Certified Solutions Architect, building with Django and FastAPI, designing systems that are secure, scalable, and boring in the best possible way.",
   ],
 
-  facts: [
-    { value: "First Class", label: "B.Sc. Artificial Intelligence" },
-    { value: "AWS SAA", label: "Solutions Architect" },
-    { value: "2018", label: "Shipping since" },
-    { value: "Full Stack", label: "Front to infra" },
-  ],
-
   stats: [
     { value: "6+", label: "Years building" },
     { value: "12", label: "Systems shipped" },

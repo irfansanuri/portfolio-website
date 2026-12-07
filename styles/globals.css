@@ -82,9 +82,6 @@
   --nav-h: 4.5rem;
   --marquee-h: 3.5rem;
 
-  /* Shape */
-  --arc: clamp(3.5rem, 9vw, 8.5rem);
-
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --duration: 220ms;
@@ -253,21 +250,6 @@ h4 {
   color: var(--on-espresso);
 }
 
-/* The single arc: top edge of the incoming band curves, bottoms stay flat.
-   Applied to the cream band that rises out of the espresso About section.
-   NOTE: it overlaps upward by --arc, so the band *above* it must add the
-   same amount of bottom padding or that band's text gets covered. */
-.band--arc {
-  border-top-left-radius: 50% var(--arc);
-  border-top-right-radius: 50% var(--arc);
-  margin-top: calc(var(--arc) * -1);
-  padding-top: calc(var(--band-pad) + var(--arc));
-}
-
-.band--arc-prev {
-  padding-bottom: calc(var(--band-pad) + var(--arc));
-}
-
 /* The single slant: the stats band only. Overlaps upward so the previous
    band's colour shows through the cut. */
 .band--slant {
@@ -352,7 +334,8 @@ h4 {
   --section-rule: var(--espresso-line);
 }
 
-.home > .band + .band:not(.band--slant) {
+.home > .band + .band:not(.band--slant),
+.home > .about-story + .band:not(.band--slant) {
   border-top: 1px solid var(--section-rule, var(--ink-line));
 }
 
@@ -939,61 +922,351 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
-   12. About
+   12. About — scroll-driven timeline
    -------------------------------------------------------------------------- */
-.about__grid {
+/* Deliberately NOT a .band: .band sets overflow:hidden, which silently breaks
+   the position:sticky panel below. */
+.about-story {
+  position: relative;
+  padding-bottom: var(--band-pad);
+  background: var(--cream);
+  color: var(--ink);
+}
+
+/* The pinned frame: a full-viewport sticky grid. The spacer below provides the
+   scroll runway; the facts strip scrolls in after the journey releases. */
+.story {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
   gap: clamp(2rem, 5vw, 4rem);
-  align-items: start;
+  padding: calc(var(--nav-h) + var(--space-5)) var(--gutter) var(--space-6);
 }
 
-.about__prose {
-  font-size: var(--text-lg);
-  line-height: var(--leading-normal);
-  color: var(--on-espresso-soft);
-  max-width: 58ch;
-}
-.about__prose p + p {
-  margin-top: var(--space-4);
-}
-.about__prose strong {
-  color: var(--on-espresso);
-  font-weight: 600;
+/* The runway: how much scroll maps the pin from the first to the last stop. */
+.story__spacer {
+  height: 200vh;
 }
 
-.about__facts {
+/* ---- Left: standalone title + vertically centred story ------------------- */
+.story__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+.story__masthead {
+  margin-bottom: var(--space-6);
+}
+
+/* Progressive enhancement. Server HTML (no JS, no hydration yet) is a plain
+   readable stack; `data-ready` is set after mount and switches on the
+   overlapping crossfade. */
+.story__stack {
+  display: block;
+  width: 100%;
+}
+
+.story__chapter + .story__chapter {
+  margin-top: var(--space-7);
+}
+
+.story[data-ready="true"] .story__stack {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5px;
-  background: var(--espresso-line);
-  border: 1.5px solid var(--espresso-line);
+  grid-template-areas: "stack";
 }
 
-.about__fact {
-  background: var(--espresso);
-  padding: var(--space-5);
+.story[data-ready="true"] .story__chapter {
+  grid-area: stack;
+  margin-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  /* Outgoing chapter clears fast (no overlap with the incoming text), then
+     hides so it leaves the tab order and the accessibility tree. */
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease),
+    visibility 0s linear 140ms;
 }
 
-.about__fact-value {
+.story[data-ready="true"] .story__chapter.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 320ms var(--ease) 140ms,
+    transform 320ms var(--ease) 140ms, visibility 0s;
+}
+
+.story__kicker {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.story__year {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--espresso);
+}
+
+.story__kicker-label {
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.story__title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.75rem;
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-4);
+  max-width: 22ch;
 }
 
-.about__fact-label {
+.story__body {
+  /* Slightly under --text-lg: the panel has to stay shorter than the viewport
+     or the end of a chapter clips while scrolling. */
+  font-size: clamp(0.975rem, 1.1vw, 1.125rem);
+  line-height: var(--leading-normal);
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.story__body p + p {
+  margin-top: var(--space-3);
+}
+
+.story__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+/* ---- Right: single-viewport journey map ---------------------------------- */
+.story__map {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.story__track {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: var(--space-5);
+}
+
+/* The road: a dotted trail underneath, solid progress on top. Both paths share
+   one `d`, so the reveal always tracks the same curve the pin travels. */
+.story__road {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.story__road-base {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 7;
+}
+
+.story__road-progress {
+  fill: none;
+  stroke: var(--espresso);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0;
+  stroke-dashoffset: 0;
+}
+
+/* Each milestone is a bordered card: Year + short title. */
+.story__step {
+  position: relative;
+  margin-left: 5.5rem;
+}
+
+/* Checkpoints meander inside the corridor to the left of the cards. These are
+   the x positions the road is built through, so the curve always hits them. */
+.story__step:nth-child(1) { --checkpoint-x: 22px; }
+.story__step:nth-child(2) { --checkpoint-x: 76px; }
+.story__step:nth-child(3) { --checkpoint-x: 30px; }
+.story__step:nth-child(4) { --checkpoint-x: 78px; }
+.story__step:nth-child(5) { --checkpoint-x: 48px; }
+
+.story__checkpoint {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--checkpoint-x, 22px) - 5.5rem);
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 1px solid var(--ink-faint);
+  transition: background-color 260ms var(--ease),
+    border-color 260ms var(--ease), transform 260ms var(--ease);
+}
+
+.story__step.is-active .story__checkpoint {
+  background: var(--espresso);
+  border-color: var(--espresso);
+  transform: scale(1.3);
+}
+
+.story__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--rule-ink);
+  border-radius: 0.5rem;
+  background: var(--cream);
+  transition: border-color 260ms var(--ease), box-shadow 260ms var(--ease);
+}
+
+.story__step.is-active .story__card {
+  border-color: var(--espresso);
+  box-shadow: 5px 5px 0 rgba(62, 36, 24, 0.08);
+}
+
+.story__card-year {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--ink-faint);
+  transition: color 260ms var(--ease);
+}
+
+.story__step.is-active .story__card-year {
+  color: var(--espresso);
+}
+
+.story__card-title {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--on-espresso-faint);
+  color: var(--ink-soft);
+  line-height: 1.35;
 }
 
-@media (max-width: 820px) {
-  .about__grid {
+/* ---- Traveling pin ------------------------------------------------------- */
+.story__pin-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+  will-change: transform;
+}
+
+.story__pin-wrap.is-placed {
+  opacity: 1;
+}
+
+.story__pin {
+  display: block;
+  width: 24px;
+  height: 32px;
+  /* The wrapper is a zero-size origin, so percentage max-width would collapse
+     the SVG to nothing. */
+  max-width: none;
+  margin-left: -12px;
+  margin-top: -28.5px;
+  overflow: visible;
+  filter: drop-shadow(0 3px 5px rgba(62, 36, 24, 0.22));
+}
+
+.story__pin-head {
+  fill: var(--espresso);
+  stroke: var(--cream);
+  stroke-width: 2;
+}
+
+.story__pin-dot {
+  fill: var(--cream);
+}
+
+.story__pin-stem {
+  fill: none;
+  stroke: var(--espresso);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.story__pin-tip {
+  fill: var(--espresso);
+}
+
+/* Phones: collapse to a plain list — no pin, no map, all chapters in flow. */
+@media (max-width: 900px) {
+  .story {
+    position: static;
+    height: auto;
     grid-template-columns: 1fr;
+    gap: var(--space-6);
+    padding: var(--band-pad) var(--gutter);
+  }
+  .story__spacer {
+    display: none;
+  }
+  .story__panel {
+    justify-content: flex-start;
+  }
+  .story__map {
+    display: none;
+  }
+  .story[data-ready="true"] .story__stack {
+    display: block;
+  }
+  .story[data-ready="true"] .story__chapter {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+  .story[data-ready="true"] .story__chapter + .story__chapter {
+    margin-top: var(--space-7);
+    padding-top: var(--space-7);
+    border-top: 1px solid var(--rule-ink);
+  }
+}
+
+/* Reduced motion: keep the split-screen but drop the crossfade transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .story[data-ready="true"] .story__chapter {
+    transition: none;
+  }
+  .story__checkpoint,
+  .story__card,
+  .story__pin-wrap {
+    transition: none;
   }
 }
 

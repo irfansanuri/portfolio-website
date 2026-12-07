@@ -5,7 +5,7 @@ const Skills = () => {
   return (
     <section
       id="skills"
-      className="band band--cream band--arc"
+      className="band band--cream"
       aria-labelledby="skills-title"
     >
       <div className="container">
