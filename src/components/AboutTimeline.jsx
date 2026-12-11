@@ -2,6 +2,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { aboutTimeline } from "@/src/data/aboutTimeline";
 import StoryPin from "@/src/components/StoryPin";
+import StoryMapBackdrop from "@/src/components/StoryMapBackdrop";
+
+/* Checkpoint x (% of the map sheet) and which side its card sits on. The road
+   is drawn through these, so alternating them is what makes the S-curve. */
+const CHECKPOINTS = [
+  { x: 22, side: "right" },
+  { x: 76, side: "left" },
+  { x: 26, side: "right" },
+  { x: 74, side: "left" },
+  { x: 34, side: "right" },
+];
 
 /**
  * Road geometry: a cubic through each checkpoint pair. Control points sit 45%
@@ -122,6 +133,7 @@ export default function AboutTimeline() {
       1
     );
     paint(progress * totalLength.current);
+    storyRef.current?.style.setProperty("--p", progress.toFixed(4));
 
     let next = 0;
     for (let i = 0; i < fractions.current.length; i += 1) {
@@ -224,6 +236,9 @@ export default function AboutTimeline() {
     };
   }, [applyScroll]);
 
+  const total = aboutTimeline.length;
+  const pad = (n) => String(n).padStart(2, "0");
+
   return (
     <>
       <div
@@ -231,97 +246,140 @@ export default function AboutTimeline() {
         ref={storyRef}
         data-ready={ready ? "true" : undefined}
       >
-        <div className="story__panel">
-          <h2 className="section-head__title story__masthead" id="about-title">
-            About
-          </h2>
+        <div className="container story__frame">
+          <header className="story__head">
+            <div className="story__head-main">
+              <p className="label story__eyebrow">
+                <span className="hero__dot" aria-hidden="true" />
+                <span>The journey so far</span>
+              </p>
+              <h2 className="story__masthead" id="about-title">
+                About
+              </h2>
+            </div>
+            <p className="story__counter" aria-hidden="true">
+              <span className="story__counter-now">{pad(active + 1)}</span>
+              <span className="story__counter-total"> / {pad(total)}</span>
+              <span className="story__counter-range label">
+                {aboutTimeline[0].year} → {aboutTimeline[total - 1].year}
+              </span>
+            </p>
+            <span className="story__rule" aria-hidden="true">
+              <span className="story__rule-fill" />
+            </span>
+          </header>
 
-          <div className="story__stack">
-            {aboutTimeline.map((milestone, index) => {
-              const isActive = index === active;
-              return (
-                <article
-                  key={milestone.id}
-                  className={`story__chapter ${
-                    isActive ? "is-active" : ""
-                  }`.trim()}
-                  aria-labelledby={`${milestone.id}-title`}
-                  aria-hidden={ready && !isActive ? "true" : undefined}
-                >
-                  <p className="story__kicker">
-                    <span className="story__year">{milestone.year}</span>
-                    <span className="story__kicker-label">
-                      {milestone.kicker}
-                    </span>
-                  </p>
-                  <h3 className="story__title" id={`${milestone.id}-title`}>
-                    {milestone.title}
-                  </h3>
-                  <div className="story__body">
-                    {milestone.body.map((paragraph, pIndex) => (
-                      <p key={pIndex}>{paragraph}</p>
-                    ))}
-                  </div>
-                  <ul className="story__tags">
-                    {milestone.tags.map((tag) => (
-                      <li className="chip" key={tag}>
-                        {tag}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="story__map" ref={mapRef}>
-          {road && (
-            <svg
-              className="story__road"
-              width={road.width}
-              height={road.height}
-              viewBox={`0 0 ${road.width} ${road.height}`}
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path ref={basePathRef} className="story__road-base" d={road.d} />
-              <path
-                ref={progressPathRef}
-                className="story__road-progress"
-                d={road.d}
-              />
-            </svg>
-          )}
-
-          <div
-            ref={pinRef}
-            className={`story__pin-wrap ${placed ? "is-placed" : ""}`.trim()}
-            aria-hidden="true"
-          >
-            <StoryPin />
+          <div className="story__panel">
+            <div className="story__stack">
+              {aboutTimeline.map((milestone, index) => {
+                const isActive = index === active;
+                return (
+                  <article
+                    key={milestone.id}
+                    className={`story__chapter ${
+                      isActive ? "is-active" : ""
+                    }`.trim()}
+                    aria-labelledby={`${milestone.id}-title`}
+                    aria-hidden={ready && !isActive ? "true" : undefined}
+                  >
+                    <p className="story__kicker">
+                      <span className="story__year">{milestone.year}</span>
+                      <span className="story__kicker-label">
+                        {milestone.kicker}
+                      </span>
+                    </p>
+                    <h3 className="story__title" id={`${milestone.id}-title`}>
+                      {milestone.title}
+                    </h3>
+                    <div className="story__body">
+                      {milestone.body.map((paragraph, pIndex) => (
+                        <p key={pIndex}>{paragraph}</p>
+                      ))}
+                    </div>
+                    <ul className="story__tags">
+                      {milestone.tags.map((tag) => (
+                        <li className="chip" key={tag}>
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
+            </div>
           </div>
 
-          <ol className="story__track">
-            {aboutTimeline.map((milestone, index) => (
-              <li
-                key={milestone.id}
-                className={`story__step ${
-                  index === active ? "is-active" : ""
-                }`.trim()}
-              >
-                <span
-                  className="story__checkpoint"
-                  ref={registerDot(index)}
+          <div className="story__map">
+            <div className="story__sheet" ref={mapRef}>
+              <StoryMapBackdrop />
+              <p className="label story__sheet-cap story__sheet-cap--tl">
+                Fig. 01 — Route
+              </p>
+              <span className="story__compass" aria-hidden="true">
+                <svg viewBox="0 0 40 40" focusable="false">
+                  <circle cx="20" cy="22" r="14" fill="none" stroke="currentColor" strokeWidth="1" />
+                  <path d="M20 8 L24 22 L20 36 L16 22 Z" fill="currentColor" opacity="0.18" />
+                  <path d="M20 8 L24 22 L16 22 Z" fill="currentColor" />
+                </svg>
+                <span>N</span>
+              </span>
+              <p className="label story__sheet-cap story__sheet-cap--bl">
+                1 stop ≈ 1 chapter
+              </p>
+
+              {road && (
+                <svg
+                  className="story__road"
+                  width={road.width}
+                  height={road.height}
+                  viewBox={`0 0 ${road.width} ${road.height}`}
                   aria-hidden="true"
-                />
-                <div className="story__card">
-                  <span className="story__card-year">{milestone.year}</span>
-                  <span className="story__card-title">{milestone.title}</span>
-                </div>
-              </li>
-            ))}
-          </ol>
+                  focusable="false"
+                >
+                  <path className="story__road-edge" d={road.d} />
+                  <path className="story__road-bed" d={road.d} />
+                  <path ref={basePathRef} className="story__road-base" d={road.d} />
+                  <path
+                    ref={progressPathRef}
+                    className="story__road-progress"
+                    d={road.d}
+                  />
+                </svg>
+              )}
+
+              <ol className="story__track">
+                {aboutTimeline.map((milestone, index) => (
+                  <li
+                    key={milestone.id}
+                    className={`story__step ${
+                      index === active ? "is-active" : ""
+                    } ${index < active ? "is-passed" : ""}`.trim()}
+                    data-side={CHECKPOINTS[index].side}
+                    style={{ "--cx": `${CHECKPOINTS[index].x}%` }}
+                  >
+                    <span className="story__link" aria-hidden="true" />
+                    <span
+                      className="story__checkpoint"
+                      ref={registerDot(index)}
+                      aria-hidden="true"
+                    />
+                    <div className="story__card">
+                      <span className="story__card-year">{milestone.year}</span>
+                      <span className="story__card-title">{milestone.title}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div
+                ref={pinRef}
+                className={`story__pin-wrap ${placed ? "is-placed" : ""}`.trim()}
+                aria-hidden="true"
+              >
+                <StoryPin />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

@@ -421,7 +421,9 @@ h4 {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: var(--cream);
+  background: rgba(245, 239, 230, 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
   border-bottom: 1.5px solid var(--ink);
 }
 
@@ -450,10 +452,15 @@ h4 {
   font-size: var(--text-xs);
   font-weight: 700;
   border-radius: 0.375rem;
-  transition: background-color var(--duration) var(--ease);
+  /* Saddle stitching, echoing the portrait frame */
+  outline: 1px dashed rgba(242, 223, 167, 0.55);
+  outline-offset: -3px;
+  transition: background-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
 }
 
 .nav__brand:hover .nav__monogram {
+  transform: rotate(-6deg);
   background: var(--ink);
 }
 
@@ -468,7 +475,7 @@ h4 {
 .nav__links {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .nav__link {
@@ -486,7 +493,7 @@ h4 {
   color: var(--ink);
 }
 
-.nav__link--active::after {
+.nav__link::after {
   content: "";
   position: absolute;
   left: 0;
@@ -494,9 +501,18 @@ h4 {
   bottom: -0.4rem;
   height: 2px;
   background: var(--espresso);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease);
+}
+
+.nav__link:hover::after,
+.nav__link--active::after {
+  transform: scaleX(1);
 }
 
 .nav__cta {
+  margin-left: var(--space-2);
   padding: 0.55rem 1.1rem;
   font-size: 0.7rem;
 }
@@ -536,7 +552,7 @@ h4 {
   .nav__link:last-child {
     border-bottom: none;
   }
-  .nav__link--active::after {
+  .nav__link::after {
     display: none;
   }
   .nav__toggle {
@@ -933,34 +949,128 @@ h4 {
   color: var(--ink);
 }
 
-/* The pinned frame: a full-viewport sticky grid. The spacer below provides the
-   scroll runway; the facts strip scrolls in after the journey releases. */
+/* The pinned frame. It sits on the same .container and the same 1.05fr/0.95fr
+   column split as the hero, so the title, the copy and the map share the hero's
+   edges. The spacer below provides the scroll runway. */
 .story {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
+  display: flex;
+  align-items: stretch;
+  padding-top: calc(var(--nav-h) + var(--space-4));
+  padding-bottom: var(--space-5);
+}
+
+.story__frame {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-  gap: clamp(2rem, 5vw, 4rem);
-  padding: calc(var(--nav-h) + var(--space-5)) var(--gutter) var(--space-6);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(2rem, 5vw, 4rem);
+  row-gap: var(--space-5);
 }
 
-/* The runway: how much scroll maps the pin from the first to the last stop. */
 .story__spacer {
-  height: 200vh;
+  height: 260vh;
 }
 
-/* ---- Left: standalone title + vertically centred story ------------------- */
+/* ---- Masthead: title + counter, with a rule that fills as you scroll ------ */
+.story__head {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-bottom: var(--space-4);
+}
+
+.story__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--ink-strong);
+  letter-spacing: 0.1em;
+}
+
+.story__masthead {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.75rem, min(7vw, 10svh), 5.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.story__counter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.story__counter-now {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  letter-spacing: -0.04em;
+  color: var(--espresso);
+}
+
+.story__counter-total {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--ink-faint);
+}
+
+.story__counter-range {
+  margin-left: var(--space-4);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--rule-ink);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.story__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--rule-ink);
+}
+
+.story__rule-fill {
+  position: absolute;
+  inset: -1px 0;
+  background: var(--espresso);
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+}
+
+.story__rule-fill::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--espresso);
+  box-shadow: 0 0 0 3px var(--cream);
+}
+
+/* ---- Left: the chapter ---------------------------------------------------- */
 .story__panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 0;
-}
-
-.story__masthead {
-  margin-bottom: var(--space-6);
 }
 
 /* Progressive enhancement. Server HTML (no JS, no hydration yet) is a plain
@@ -985,51 +1095,75 @@ h4 {
   margin-top: 0;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(14px);
-  /* Outgoing chapter clears fast (no overlap with the incoming text), then
-     hides so it leaves the tab order and the accessibility tree. */
-  transition: opacity 140ms var(--ease), transform 140ms var(--ease),
-    visibility 0s linear 140ms;
+  transition: opacity 140ms var(--ease), visibility 0s linear 140ms;
 }
 
 .story[data-ready="true"] .story__chapter.is-active {
   opacity: 1;
   visibility: visible;
-  transform: none;
-  transition: opacity 320ms var(--ease) 140ms,
-    transform 320ms var(--ease) 140ms, visibility 0s;
+  transition: opacity 200ms var(--ease) 100ms, visibility 0s;
+}
+
+/* Staggered entrance: every part of the chapter rises in turn. */
+.story[data-ready="true"] .story__chapter.is-active > * {
+  animation: story-rise 620ms var(--ease) both;
+}
+.story[data-ready="true"] .story__chapter.is-active > :nth-child(2) { animation-delay: 70ms; }
+.story[data-ready="true"] .story__chapter.is-active > :nth-child(3) { animation-delay: 140ms; }
+.story[data-ready="true"] .story__chapter.is-active > :nth-child(4) { animation-delay: 210ms; }
+
+@keyframes story-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .story__kicker {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
 }
 
 .story__year {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  font-size: clamp(2.75rem, min(6.2vw, 9svh), 5.25rem);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
   color: var(--espresso);
 }
 
 .story__kicker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--ink-faint);
+  color: var(--ink-strong);
+}
+
+.story__kicker-label::before {
+  content: "";
+  width: 2rem;
+  height: 1.5px;
+  background: var(--espresso);
 }
 
 .story__title {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(1.375rem, 2vw, 1.875rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   margin-bottom: var(--space-4);
   max-width: 22ch;
 }
@@ -1037,7 +1171,7 @@ h4 {
 .story__body {
   /* Slightly under --text-lg: the panel has to stay shorter than the viewport
      or the end of a chapter clips while scrolling. */
-  font-size: clamp(0.975rem, 1.1vw, 1.125rem);
+  font-size: clamp(0.975rem, 1.1vw, 1.0625rem);
   line-height: var(--leading-normal);
   color: var(--ink-soft);
   max-width: 46ch;
@@ -1054,108 +1188,270 @@ h4 {
   margin-top: var(--space-5);
 }
 
-/* ---- Right: single-viewport journey map ---------------------------------- */
+.story__tags .chip {
+  border-color: var(--rule-ink);
+  color: var(--ink-strong);
+  background: var(--paper);
+}
+
+/* ---- Right: the map, framed like the hero portrait ------------------------ */
 .story__map {
   position: relative;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  padding: 10px; /* leather profile */
+  background: var(--leather);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 18px 30px -14px rgba(26, 22, 20, 0.42);
 }
 
-.story__track {
+/* Saddle stitching, same as the portrait */
+.story__map::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(242, 223, 167, 0.46);
+  pointer-events: none;
+}
+
+.story__sheet {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding-block: var(--space-5);
+  overflow: hidden;
+  background: var(--paper);
 }
 
-/* The road: a dotted trail underneath, solid progress on top. Both paths share
-   one `d`, so the reveal always tracks the same curve the pin travels. */
-.story__road {
+.story__terrain {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+
+.story__sheet-cap {
+  position: absolute;
+  z-index: 2;
+  font-size: 0.6875rem;
+  color: var(--ink-soft);
+}
+
+.story__sheet-cap--tl {
+  top: 0.9rem;
+  left: 1.1rem;
+}
+
+.story__sheet-cap--bl {
+  bottom: 0.9rem;
+  left: 1.1rem;
+}
+
+.story__compass {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  width: 2rem;
+  color: var(--espresso);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.story__compass svg {
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: -0.4rem;
+}
+
+.story__track {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3.25rem 1.1rem 2.5rem;
+  min-height: 0;
+}
+
+/* The road: an inked edge, a pale bed, a dashed centre line, and a solid
+   espresso trail that is drawn as you scroll. All four share one `d`, so the
+   trail always tracks the curve the avatar travels. */
+.story__road {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
   pointer-events: none;
   overflow: visible;
 }
 
-.story__road-base {
+.story__road path {
   fill: none;
-  stroke: var(--ink-faint);
-  stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 0.1 7;
+  stroke-linejoin: round;
+}
+
+.story__road-edge {
+  stroke: rgba(62, 36, 24, 0.38);
+  stroke-width: 17;
+}
+
+.story__road-bed {
+  stroke: var(--butter);
+  stroke-width: 14;
+}
+
+.story__road-base {
+  stroke: rgba(62, 36, 24, 0.5);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 8;
 }
 
 .story__road-progress {
-  fill: none;
   stroke: var(--espresso);
-  stroke-width: 1.6;
-  stroke-linecap: round;
+  stroke-width: 4;
   stroke-dasharray: 0 0;
   stroke-dashoffset: 0;
 }
 
-/* Each milestone is a bordered card: Year + short title. */
+/* Each stop: a checkpoint on the road, a dashed leader and a card on the
+   opposite side of the sheet. */
 .story__step {
   position: relative;
-  margin-left: 5.5rem;
+  display: flex;
+  min-height: 2.75rem;
 }
 
-/* Checkpoints meander inside the corridor to the left of the cards. These are
-   the x positions the road is built through, so the curve always hits them. */
-.story__step:nth-child(1) { --checkpoint-x: 22px; }
-.story__step:nth-child(2) { --checkpoint-x: 76px; }
-.story__step:nth-child(3) { --checkpoint-x: 30px; }
-.story__step:nth-child(4) { --checkpoint-x: 78px; }
-.story__step:nth-child(5) { --checkpoint-x: 48px; }
+.story__step[data-side="left"] {
+  justify-content: flex-start;
+}
+
+.story__step[data-side="right"] {
+  justify-content: flex-end;
+}
 
 .story__checkpoint {
   position: absolute;
   top: 50%;
-  left: calc(var(--checkpoint-x, 22px) - 5.5rem);
-  width: 10px;
-  height: 10px;
-  margin-left: -5px;
-  margin-top: -5px;
+  left: var(--cx);
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
-  background: var(--cream);
-  border: 1px solid var(--ink-faint);
-  transition: background-color 260ms var(--ease),
-    border-color 260ms var(--ease), transform 260ms var(--ease);
+  background: var(--paper);
+  border: 2px solid var(--espresso);
+  transition: background-color 260ms var(--ease), transform 260ms var(--ease);
+}
+
+.story__step.is-passed .story__checkpoint {
+  background: var(--espresso);
 }
 
 .story__step.is-active .story__checkpoint {
-  background: var(--espresso);
+  background: var(--butter);
+  transform: scale(1.25);
+}
+
+/* Ripple on the stop you are at */
+.story__checkpoint::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--espresso);
+  opacity: 0;
+}
+
+.story__step.is-active .story__checkpoint::after {
+  animation: story-ripple 2s var(--ease) infinite;
+}
+
+@keyframes story-ripple {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+.story__link {
+  position: absolute;
+  top: 50%;
+  height: 0;
+  border-top: 1.5px dashed rgba(62, 36, 24, 0.4);
+  transition: border-color 260ms var(--ease);
+}
+
+.story__step[data-side="right"] .story__link {
+  left: calc(var(--cx) + 12px);
+  right: 49%;
+}
+
+.story__step[data-side="left"] .story__link {
+  left: 49%;
+  right: calc(100% - var(--cx) + 12px);
+}
+
+.story__step.is-active .story__link {
   border-color: var(--espresso);
-  transform: scale(1.3);
 }
 
 .story__card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--rule-ink);
-  border-radius: 0.5rem;
+  position: relative;
+  z-index: 2;
+  width: 47%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid var(--rule-ink);
+  border-radius: 0.375rem;
   background: var(--cream);
-  transition: border-color 260ms var(--ease), box-shadow 260ms var(--ease);
+  opacity: 0.6;
+  transition: border-color 260ms var(--ease), box-shadow 260ms var(--ease),
+    transform 260ms var(--ease), opacity 260ms var(--ease),
+    background-color 260ms var(--ease);
+}
+
+.story__step.is-passed .story__card {
+  opacity: 0.9;
 }
 
 .story__step.is-active .story__card {
-  border-color: var(--espresso);
-  box-shadow: 5px 5px 0 rgba(62, 36, 24, 0.08);
+  opacity: 1;
+  border-color: var(--ink);
+  background: var(--paper);
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--espresso);
 }
 
 .story__card-year {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-  color: var(--ink-faint);
+  font-weight: 900;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink-soft);
   transition: color 260ms var(--ease);
 }
 
@@ -1165,19 +1461,19 @@ h4 {
 
 .story__card-title {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-soft);
   line-height: 1.35;
 }
 
-/* ---- Traveling pin ------------------------------------------------------- */
+/* ---- The traveller ------------------------------------------------------- */
 .story__pin-wrap {
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 3;
+  z-index: 4;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -1191,37 +1487,72 @@ h4 {
 }
 
 .story__pin {
-  display: block;
-  width: 24px;
-  height: 32px;
-  /* The wrapper is a zero-size origin, so percentage max-width would collapse
-     the SVG to nothing. */
-  max-width: none;
-  margin-left: -12px;
-  margin-top: -28.5px;
-  overflow: visible;
-  filter: drop-shadow(0 3px 5px rgba(62, 36, 24, 0.22));
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
 }
 
-.story__pin-head {
-  fill: var(--espresso);
-  stroke: var(--cream);
-  stroke-width: 2;
+/* Ground shadow / ping where the tail touches the road */
+.story__pin-pulse {
+  position: absolute;
+  left: -9px;
+  top: -4px;
+  width: 18px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(26, 22, 20, 0.28);
+  animation: story-ping 2.4s var(--ease) infinite;
 }
 
-.story__pin-dot {
-  fill: var(--cream);
+@keyframes story-ping {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.7); opacity: 0.25; }
 }
 
-.story__pin-stem {
-  fill: none;
-  stroke: var(--espresso);
-  stroke-width: 2;
-  stroke-linecap: round;
+.story__pin-body {
+  position: absolute;
+  left: -28px;
+  bottom: 0;
+  width: 56px;
+  height: 66px;
+  animation: story-bob 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 6px rgba(62, 36, 24, 0.3));
 }
 
-.story__pin-tip {
-  fill: var(--espresso);
+@keyframes story-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* Teardrop: a round head with a pointed tail on the road */
+.story__pin-body::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 56px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--espresso);
+  transform-origin: 50% 50%;
+  /* bottom-left corner squared, then rotated so the point faces down */
+  transform: translateY(0) rotate(-45deg) scale(0.86);
+  top: 4px;
+}
+
+.story__avatar {
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2.5px solid var(--butter);
+  background-color: var(--powder);
+  background-size: 330% auto;
+  background-position: 51.5% 33%;
+  background-repeat: no-repeat;
+  z-index: 1;
 }
 
 /* Phones: collapse to a plain list — no pin, no map, all chapters in flow. */
@@ -1229,9 +1560,14 @@ h4 {
   .story {
     position: static;
     height: auto;
+    padding-top: var(--band-pad);
+  }
+  .story__frame {
     grid-template-columns: 1fr;
-    gap: var(--space-6);
-    padding: var(--band-pad) var(--gutter);
+    row-gap: var(--space-6);
+  }
+  .story__counter {
+    display: none;
   }
   .story__spacer {
     display: none;
@@ -1248,8 +1584,10 @@ h4 {
   .story[data-ready="true"] .story__chapter {
     opacity: 1;
     visibility: visible;
-    transform: none;
     transition: none;
+  }
+  .story[data-ready="true"] .story__chapter.is-active > * {
+    animation: none;
   }
   .story[data-ready="true"] .story__chapter + .story__chapter {
     margin-top: var(--space-7);
@@ -1258,10 +1596,17 @@ h4 {
   }
 }
 
-/* Reduced motion: keep the split-screen but drop the crossfade transitions. */
+/* Reduced motion: keep the split-screen but drop the movement. */
 @media (prefers-reduced-motion: reduce) {
-  .story[data-ready="true"] .story__chapter {
+  .story[data-ready="true"] .story__chapter,
+  .story[data-ready="true"] .story__chapter.is-active {
     transition: none;
+  }
+  .story[data-ready="true"] .story__chapter.is-active > *,
+  .story__pin-body,
+  .story__pin-pulse,
+  .story__step.is-active .story__checkpoint::after {
+    animation: none;
   }
   .story__checkpoint,
   .story__card,
