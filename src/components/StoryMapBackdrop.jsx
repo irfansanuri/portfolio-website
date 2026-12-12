@@ -1,7 +1,8 @@
 /**
- * Static cartography behind the road: a faint survey grid, organic contour
- * lines and a patch of water. The contours are plain concentric ellipses that
- * an feTurbulence displacement bends into hand-drawn terrain.
+ * Static cartography behind the road: organic contour lines and a patch of
+ * water, with no survey grid so the sheet stays quiet. The contours are plain
+ * concentric ellipses that an feTurbulence displacement bends into hand-drawn
+ * terrain.
  */
 const RINGS_A = [34, 66, 98, 130, 162, 194];
 const RINGS_B = [28, 56, 84, 112, 140];
@@ -25,12 +26,7 @@ export default function StoryMapBackdrop() {
           />
           <feDisplacementMap in="SourceGraphic" scale="64" />
         </filter>
-        <pattern id="story-terrain-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M40 0H0V40" fill="none" stroke="rgba(26,22,20,0.06)" strokeWidth="1" />
-        </pattern>
       </defs>
-
-      <rect width="520" height="640" fill="url(#story-terrain-grid)" />
 
       <g filter="url(#story-terrain-warp)" fill="none">
         <ellipse cx="454" cy="560" rx="70" ry="44" fill="#c3d9e8" fillOpacity="0.55" stroke="rgba(26,22,20,0.16)" />

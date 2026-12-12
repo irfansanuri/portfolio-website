@@ -12,6 +12,8 @@ const CHECKPOINTS = [
   { x: 26, side: "right" },
   { x: 74, side: "left" },
   { x: 34, side: "right" },
+  { x: 72, side: "left" },
+  { x: 28, side: "right" },
 ];
 
 /**
@@ -312,20 +314,6 @@ export default function AboutTimeline() {
           <div className="story__map">
             <div className="story__sheet" ref={mapRef}>
               <StoryMapBackdrop />
-              <p className="label story__sheet-cap story__sheet-cap--tl">
-                Fig. 01 — Route
-              </p>
-              <span className="story__compass" aria-hidden="true">
-                <svg viewBox="0 0 40 40" focusable="false">
-                  <circle cx="20" cy="22" r="14" fill="none" stroke="currentColor" strokeWidth="1" />
-                  <path d="M20 8 L24 22 L20 36 L16 22 Z" fill="currentColor" opacity="0.18" />
-                  <path d="M20 8 L24 22 L16 22 Z" fill="currentColor" />
-                </svg>
-                <span>N</span>
-              </span>
-              <p className="label story__sheet-cap story__sheet-cap--bl">
-                1 stop ≈ 1 chapter
-              </p>
 
               {road && (
                 <svg
