@@ -1,7 +1,13 @@
-import { skillGroups, LEVEL_LABELS } from "@/src/data/skills";
+import { useState } from "react";
+import { skillLayers } from "@/src/data/skills";
 import Reveal from "@/src/components/Reveal";
 
 const Skills = () => {
+  const [proof, setProof] = useState(null);
+
+  const showProof = (item) => () => setProof(`${item.name} — ${item.evidence}`);
+  const clearProof = () => setProof(null);
+
   return (
     <section
       id="skills"
@@ -20,39 +26,54 @@ const Skills = () => {
             </h2>
           </div>
           <p className="section-head__meta muted">
-            Grouped by discipline. <strong>Core</strong> is daily work;
-            familiar is shipped-with.
+            The stack, layer by layer — from the interface people touch to the
+            infrastructure it runs on.
           </p>
         </div>
 
-        <div className="skills__grid">
-          {skillGroups.map((group, gi) => (
-            <Reveal key={group.id} delay={gi * 0.06}>
-              <div className="skill-card">
-                <span className="skill-card__index">
-                  {String(gi + 1).padStart(2, "0")}
-                </span>
-                <h3 className="skill-card__title">{group.title}</h3>
-                <p className="skill-card__blurb">{group.blurb}</p>
-                <ul className="skill-card__list">
-                  {group.skills.map((skill) => (
-                    <li className="skill-card__row" key={skill.name}>
-                      <span>{skill.name}</span>
-                      <span
-                        className={`skill-card__level ${
-                          skill.level === "core"
-                            ? "skill-card__level--core"
-                            : ""
-                        }`}
-                      >
-                        {LEVEL_LABELS[skill.level]}
+        <div className="stack">
+          <div className="stack__body">
+            <div className="stack__spine" aria-hidden="true">
+              <span className="stack__pulse" />
+            </div>
+
+            {skillLayers.map((layer, li) => (
+              <Reveal key={layer.id} delay={li * 0.12} className="stack__layer">
+                <span className="stack__label">{layer.label}</span>
+                <ul className="stack__tiles">
+                  {layer.items.map((item) => (
+                    <li
+                      key={item.name}
+                      className="stack-tile"
+                      tabIndex={0}
+                      onMouseEnter={showProof(item)}
+                      onMouseLeave={clearProof}
+                      onFocus={showProof(item)}
+                      onBlur={clearProof}
+                      onClick={showProof(item)}
+                    >
+                      <span className="stack-tile__mark" aria-hidden="true">
+                        {(item.icons || [item.icon]).map((src) => (
+                          <img
+                            key={src}
+                            src={src}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        ))}
                       </span>
+                      <span className="stack-tile__name">{item.name}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            ))}
+          </div>
+
+          <p className="stack__proof" aria-live="polite">
+            {proof || "Hover or tap a skill to see where it shipped."}
+          </p>
         </div>
       </div>
     </section>

@@ -1630,93 +1630,185 @@ h4 {
 }
 
 /* --------------------------------------------------------------------------
-   13. Skills
+   13. Skills — the stack as a layered system diagram
    -------------------------------------------------------------------------- */
-.skills__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-4);
+/* Layers of one request journey, labels on the left and a tile per tool on the
+   right. Every tile is equal: a full-colour logo and its name. No proficiency
+   tiers — the section is a diagram, not a rating sheet. */
+.stack {
+  position: relative;
 }
 
-.skill-card {
-  background: var(--cream);
-  border: 1.5px solid var(--ink);
-  padding: var(--space-5);
-  transition: transform var(--duration) var(--ease),
-    box-shadow var(--duration) var(--ease);
+/* Only the layer block carries the request path, so the pulse never travels
+   over the proof line below. */
+.stack__body {
+  position: relative;
 }
 
-.skill-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 6px 6px 0 var(--ink);
+/* The request path: a hairline down the left gutter with a dot that pulses
+   through the layers, as if a request were flowing through the stack. */
+.stack__spine {
+  position: absolute;
+  left: 10.5rem;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 1.5px;
+  background: var(--rule-ink);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.skill-card__index {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  opacity: 0.5;
-  display: block;
-  margin-bottom: var(--space-4);
+.stack__pulse {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--espresso);
+  box-shadow: 0 0 0 3px rgba(62, 36, 24, 0.12);
+  transform: translate(-50%, -50%);
+  animation: stack-pulse 6s var(--ease) infinite;
 }
 
-.skill-card__title {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.25rem;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  margin-bottom: var(--space-2);
-}
-
-.skill-card__blurb {
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-  margin-bottom: var(--space-4);
-  min-height: 3.2em;
-}
-
-.skill-card__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.skill-card__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--ink-line);
-}
-.skill-card__row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.skill-card__level {
-  font-size: 0.5625rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.55;
-}
-.skill-card__level--core {
-  opacity: 1;
-  color: var(--espresso);
-  font-weight: 700;
-}
-
-@media (max-width: 1000px) {
-  .skills__grid {
-    grid-template-columns: repeat(2, 1fr);
+@keyframes stack-pulse {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
   }
 }
-@media (max-width: 560px) {
-  .skills__grid {
+
+.stack__layer {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  column-gap: 3rem;
+  align-items: center;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--rule-ink);
+}
+
+.stack__label {
+  justify-self: end;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.stack__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  min-width: 0;
+}
+
+.stack-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.6rem 0.85rem;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 0.375rem;
+  background: var(--paper);
+  cursor: default;
+  transition: transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.stack-tile:hover,
+.stack-tile:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--espresso);
+}
+
+/* The mark holds one logo, or a pair when a row covers two tools (Queues =
+   Kafka + RabbitMQ). */
+.stack-tile__mark {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+.stack-tile__mark img {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.stack-tile__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* The proof line: a single mono caption that swaps to evidence on hover/focus. */
+.stack__proof {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  min-height: 1.5em;
+}
+
+@media (max-width: 900px) {
+  .stack__spine {
+    display: none;
+  }
+  .stack__layer {
     grid-template-columns: 1fr;
+    column-gap: 0;
+    row-gap: var(--space-3);
+  }
+  .stack__label {
+    justify-self: start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Let the tiles pack themselves rather than forcing two wide columns — with
+     28 logos a fixed 2-up grid runs 14 rows deep. */
+  .stack__tiles {
+    gap: var(--space-2);
+  }
+  .stack-tile {
+    padding: 0.45rem 0.6rem;
+  }
+  .stack-tile__mark img {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+  .stack-tile__name {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack__pulse {
+    animation: none;
+    display: none;
   }
 }
 
