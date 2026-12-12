@@ -10,9 +10,15 @@ const Education = () => {
     >
       <div className="container">
         <div className="section-head">
-          <h2 className="section-head__title" id="edu-title">
-            Credentials
-          </h2>
+          <div className="section-head__main">
+            <p className="label section-head__eyebrow">
+              <span className="hero__dot" aria-hidden="true" />
+              <span>Education &amp; certifications</span>
+            </p>
+            <h2 className="section-head__title" id="edu-title">
+              Credentials
+            </h2>
+          </div>
         </div>
 
         <Reveal>

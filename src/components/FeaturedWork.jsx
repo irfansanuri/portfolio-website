@@ -11,9 +11,15 @@ const FeaturedWork = ({ projects }) => {
     >
       <div className="container">
         <div className="section-head">
-          <h2 className="section-head__title" id="work-title">
-            Work
-          </h2>
+          <div className="section-head__main">
+            <p className="label section-head__eyebrow">
+              <span className="hero__dot" aria-hidden="true" />
+              <span>Selected work</span>
+            </p>
+            <h2 className="section-head__title" id="work-title">
+              Work
+            </h2>
+          </div>
           <p className="section-head__meta muted">
             Interfaces, backends, and the infrastructure between them. Each one
             has a case study.

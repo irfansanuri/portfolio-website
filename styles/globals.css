@@ -915,7 +915,9 @@ h4 {
    -------------------------------------------------------------------------- */
 .section-head {
   display: flex;
-  align-items: flex-start;
+  /* Bottom-aligned like the About masthead, so the supporting copy sits on the
+     title's baseline instead of floating above the cap height. */
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-6);
   flex-wrap: wrap;
@@ -925,10 +927,38 @@ h4 {
 .section-head__title {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: var(--display-lg);
-  line-height: 0.9;
-  letter-spacing: -0.04em;
+  /* Matches .story__masthead in the About section: same clamp, same optical
+     line-height and tracking, so every section heading shares one scale. */
+  font-size: clamp(2.75rem, min(7vw, 10svh), 5.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
+}
+
+/* Mirrors the About masthead: a mono eyebrow with the pulsing dot sits directly
+   above the title, so every section opens with the same lockup. */
+.section-head__main {
+  min-width: 0;
+}
+
+.section-head__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  color: var(--ink-strong);
+  letter-spacing: 0.1em;
+}
+
+/* Espresso dot on light bands; butter on the dark bands so it stays visible. */
+.band--espresso .section-head__eyebrow,
+.band--ink .section-head__eyebrow {
+  color: var(--on-espresso-soft);
+}
+
+.band--espresso .section-head__eyebrow .hero__dot,
+.band--ink .section-head__eyebrow .hero__dot {
+  background: var(--butter);
 }
 
 .section-head__meta {

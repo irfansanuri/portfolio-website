@@ -9,9 +9,15 @@ const ClientWork = () => {
     >
       <div className="container">
         <div className="section-head">
-          <h2 className="section-head__title" id="clients-title">
-            Clients
-          </h2>
+          <div className="section-head__main">
+            <p className="label section-head__eyebrow">
+              <span className="hero__dot" aria-hidden="true" />
+              <span>Past engagements</span>
+            </p>
+            <h2 className="section-head__title" id="clients-title">
+              Clients
+            </h2>
+          </div>
           <p className="section-head__meta muted">
             Anonymised to respect confidentiality — the shape of the work, not
             the names.

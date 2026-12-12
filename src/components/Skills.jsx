@@ -10,9 +10,15 @@ const Skills = () => {
     >
       <div className="container">
         <div className="section-head">
-          <h2 className="section-head__title" id="skills-title">
-            Skills
-          </h2>
+          <div className="section-head__main">
+            <p className="label section-head__eyebrow">
+              <span className="hero__dot" aria-hidden="true" />
+              <span>What I work with</span>
+            </p>
+            <h2 className="section-head__title" id="skills-title">
+              Skills
+            </h2>
+          </div>
           <p className="section-head__meta muted">
             Grouped by discipline. <strong>Core</strong> is daily work;
             familiar is shipped-with.
